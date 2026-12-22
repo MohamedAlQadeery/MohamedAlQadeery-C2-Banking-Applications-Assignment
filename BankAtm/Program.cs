@@ -28,6 +28,14 @@ else
     var balance = 15000m;
     var isRunning = true;
 
+    var minimumWithdrawal = 100m;
+    var maximumWithdrawal = 5000m;
+    var dailyWithdrawalLimit = 10000m;
+    var totalWithdrawnToday = 0m;
+
+    var notes200Count = 20;
+    var notes100Count = 30;
+
     while (isRunning)
     {
         Console.WriteLine("1. Check Balance  2. Withdraw Cash  3. Deposit Cash  4. Exit");
@@ -40,7 +48,55 @@ else
         }
         else if (input == "2")
         {
-            Console.WriteLine("Withdraw");   
+            Console.Write("Amount to withdraw: ");
+            var amountText = Console.ReadLine();
+
+            if (!decimal.TryParse(amountText, out var amount))
+            {
+                Console.WriteLine("Rejected please enter a valid number.");
+            }
+            else if (amount < minimumWithdrawal)
+            {
+                Console.WriteLine($"Rejected the minimum withdrawal is {minimumWithdrawal:N2} EGP.");
+            }
+            else if (amount > maximumWithdrawal)
+            {
+                Console.WriteLine($"Rejected the maximum per withdrawal is {maximumWithdrawal:N2} EGP.");
+            }
+            else if (amount % 100 != 0)
+            {
+                Console.WriteLine("Rejected the amount must be a multiple of 100.");
+            }
+            else if (amount > balance)
+            {
+                Console.WriteLine($"Rejected not enough balance. Your balance is {balance:N2} EGP.");
+            }
+            else if (amount > dailyWithdrawalLimit - totalWithdrawnToday)
+            {
+                Console.WriteLine($"Rejected daily limit reached. You can still withdraw {dailyWithdrawalLimit - totalWithdrawnToday:N2} EGP today.");
+            }
+            else
+            {
+                var notes200ToGive = Math.Min((int)(amount / 200), notes200Count);
+                var remainingAmount = amount - notes200ToGive * 200;
+                var notes100ToGive = (int)(remainingAmount / 100);
+
+                if (notes100ToGive > notes100Count)
+                {
+                    var cashInAtm = notes200Count * 200 + notes100Count * 100;
+                    Console.WriteLine($"Rejected the ATM cannot give this exact amount. Only {cashInAtm:N2} EGP is left in the ATM.");
+                }
+                else
+                {
+                    notes200Count -= notes200ToGive;
+                    notes100Count -= notes100ToGive;
+                    balance -= amount;
+                    totalWithdrawnToday += amount;
+
+                    Console.WriteLine($"Take: {notes200ToGive} x 200, {notes100ToGive} x 100");
+                    Console.WriteLine($"New balance: {balance:N2} EGP");
+                }
+            }
         }
         else if (input == "3")                  
         {
