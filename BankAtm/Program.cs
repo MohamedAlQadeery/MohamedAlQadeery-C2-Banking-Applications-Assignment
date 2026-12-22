@@ -36,6 +36,9 @@ else
     var notes200Count = 20;
     var notes100Count = 30;
 
+    var maximumDepositAmount = 20000m;
+    var totalDeposited = 0m;
+
     while (isRunning)
     {
         Console.WriteLine("1. Check Balance  2. Withdraw Cash  3. Deposit Cash  4. Exit");
@@ -98,9 +101,72 @@ else
                 }
             }
         }
-        else if (input == "3")                  
+        else if (input == "3")
         {
-            Console.WriteLine("Deposit");     
+            Console.Write("How many banknotes do you want to deposit? ");
+            var countText = Console.ReadLine();
+
+            if (!int.TryParse(countText, out var announcedNotesCount) || announcedNotesCount <= 0)
+            {
+                Console.WriteLine("Rejected please enter a valid number of banknotes. No deposit was made.");
+            }
+            else
+            {
+                var depositAmount = 0m;
+                var accepted200Count = 0;
+                var accepted100Count = 0;
+                var noteNumber = 1;
+                var isDepositStopped = false;
+
+                while (noteNumber <= announcedNotesCount && !isDepositStopped)
+                {
+                    Console.Write($"Banknote {noteNumber}: ");
+                    var noteText = Console.ReadLine();
+
+                    if (decimal.TryParse(noteText, out var noteValue) && (noteValue == 100 || noteValue == 200))
+                    {
+                        if (depositAmount + noteValue > maximumDepositAmount)
+                        {
+                            Console.WriteLine($"Not accepted one deposit cannot pass {maximumDepositAmount:N2} EGP. No more banknotes are taken.");
+                            isDepositStopped = true;
+                        }
+                        else
+                        {
+                            depositAmount += noteValue;
+                            if (noteValue == 200)
+                            {
+                                accepted200Count++;
+                            }
+                            else
+                            {
+                                accepted100Count++;
+                            }
+                            Console.WriteLine("Accepted.");
+                        }
+                    }
+                    else
+                    {
+                        Console.WriteLine("Rejected only 100 and 200 EGP banknotes are accepted.");
+                    }
+
+                    noteNumber++;
+                }
+
+                if (depositAmount == 0)
+                {
+                    Console.WriteLine("No deposit was made.");
+                }
+                else
+                {
+                    balance += depositAmount;
+                    totalDeposited += depositAmount;
+                    notes200Count += accepted200Count;
+                    notes100Count += accepted100Count;
+
+                    Console.WriteLine($"Deposited: {depositAmount:N2} EGP");
+                    Console.WriteLine($"New balance: {balance:N2} EGP");
+                }
+            }
         }
         else if (input == "4")
         {
