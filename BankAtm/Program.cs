@@ -25,7 +25,9 @@ else
 {
     Console.WriteLine("Access granted. Welcome!");
 
-    var balance = 15000m;
+    var openingBalance = 15000m;
+    var balance = openingBalance;
+
     var isRunning = true;
 
     var minimumWithdrawal = 100m;
@@ -178,4 +180,24 @@ else
             Console.WriteLine("Invalid choice. Please choose 1 to 4.");
         }   
     }
+
+    var balanceStatus = "Unchanged";
+    if (balance > openingBalance)
+    {
+        balanceStatus = "Increased";
+    }
+    else if (balance < openingBalance)
+    {
+        balanceStatus = "Decreased";
+    }
+
+    Console.WriteLine("===== SESSION SUMMARY =====");
+    Console.WriteLine($"Opening balance: {openingBalance:N2} EGP");
+    Console.WriteLine($"Total withdrawn: {totalWithdrawnToday:N2} EGP");
+    Console.WriteLine($"Total deposited: {totalDeposited:N2} EGP");
+    Console.WriteLine($"Final balance: {balance:N2} EGP");
+    Console.WriteLine($"Balance status: {balanceStatus}");
+
+
+
 }
