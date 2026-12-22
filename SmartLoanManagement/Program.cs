@@ -1,1 +1,177 @@
-﻿Console.WriteLine("Hello, World!");
+﻿using System.Globalization;
+
+var dateFormat = "dd/MM/yyyy";
+
+Console.Write("Application date (DD/MM/YYYY): ");
+var applicationDate = DateTime.ParseExact((Console.ReadLine() ?? "").Trim(), dateFormat, CultureInfo.InvariantCulture);
+
+Console.Write("Full name: ");
+var fullNameInput = Console.ReadLine() ?? "";
+
+Console.Write("National ID: ");
+var nationalId = (Console.ReadLine() ?? "").Trim();
+
+Console.Write("Email: ");
+var emailInput = Console.ReadLine() ?? "";
+
+Console.Write("Date of birth (DD/MM/YYYY): ");
+var dateOfBirth = DateTime.ParseExact((Console.ReadLine() ?? "").Trim(), dateFormat, CultureInfo.InvariantCulture);
+
+Console.Write("Employment start date (DD/MM/YYYY): ");
+var employmentStartDate = DateTime.ParseExact((Console.ReadLine() ?? "").Trim(), dateFormat, CultureInfo.InvariantCulture);
+
+Console.Write("Monthly net income: ");
+var monthlyNetIncome = decimal.Parse(Console.ReadLine() ?? "", CultureInfo.InvariantCulture);
+
+Console.Write("Monthly living expenses: ");
+var monthlyLivingExpenses = decimal.Parse(Console.ReadLine() ?? "", CultureInfo.InvariantCulture);
+
+Console.Write("Existing monthly debt payments: ");
+var existingMonthlyDebtPayments = decimal.Parse(Console.ReadLine() ?? "", CultureInfo.InvariantCulture);
+
+Console.Write("Requested amount: ");
+var requestedAmount = decimal.Parse(Console.ReadLine() ?? "", CultureInfo.InvariantCulture);
+
+Console.Write("Duration in months: ");
+var durationInMonths = int.Parse(Console.ReadLine() ?? "", CultureInfo.InvariantCulture);
+
+Console.Write("Annual interest rate (18 means 18%): ");
+var annualInterestRate = decimal.Parse(Console.ReadLine() ?? "", CultureInfo.InvariantCulture);
+
+var isNationalIdValid = nationalId.Length == 14;
+for (var i = 0; i < nationalId.Length && isNationalIdValid; i++)
+{
+    if (!char.IsDigit(nationalId[i]))
+    {
+        isNationalIdValid = false;
+    }
+}
+
+var isValid = true;
+var errorMessage = "";
+
+if (!isNationalIdValid)
+{
+    isValid = false;
+    errorMessage = "Error: National identification number must contain exactly 14 digits.";
+}
+else if (dateOfBirth > applicationDate)
+{
+    isValid = false;
+    errorMessage = "Error: Date of birth cannot be in the future.";
+}
+else if (employmentStartDate > applicationDate)
+{
+    isValid = false;
+    errorMessage = "Error: Employment start date cannot be in the future.";
+}
+else if (employmentStartDate < dateOfBirth)
+{
+    isValid = false;
+    errorMessage = "Error: Employment start date cannot be earlier than the date of birth.";
+}
+else if (monthlyNetIncome <= 0)
+{
+    isValid = false;
+    errorMessage = "Error: Monthly net income must be greater than zero.";
+}
+else if (monthlyLivingExpenses < 0)
+{
+    isValid = false;
+    errorMessage = "Error: Monthly living expenses cannot be negative.";
+}
+else if (existingMonthlyDebtPayments < 0)
+{
+    isValid = false;
+    errorMessage = "Error: Existing monthly debt payments cannot be negative.";
+}
+else if (requestedAmount <= 0)
+{
+    isValid = false;
+    errorMessage = "Error: Requested financing amount must be greater than zero.";
+}
+else if (durationInMonths <= 0)
+{
+    isValid = false;
+    errorMessage = "Error: Financing duration must be greater than zero.";
+}
+else if (annualInterestRate < 0)
+{
+    isValid = false;
+    errorMessage = "Error: Annual interest rate cannot be negative.";
+}
+
+if (isValid)
+{
+    var trimmedLowerName = fullNameInput.Trim().ToLower();
+    var fullName = "";
+    var isStartOfWord = true;
+    for (var i = 0; i < trimmedLowerName.Length; i++)
+    {
+        var letter = trimmedLowerName[i];
+        if (letter == ' ')
+        {
+            if (!isStartOfWord)
+            {
+                fullName += ' ';
+            }
+            isStartOfWord = true;
+        }
+        else if (isStartOfWord)
+        {
+            fullName += char.ToUpper(letter);
+            isStartOfWord = false;
+        }
+        else
+        {
+            fullName += letter;
+        }
+    }
+
+    var email = emailInput.Trim().ToLower();
+    var emailProvider = email.Substring(email.IndexOf('@') + 1);
+
+    var nationalIdLastFour = nationalId.Substring(nationalId.Length - 4);
+    var maskedNationalId = new string('*', nationalId.Length - 4) + nationalIdLastFour;
+    var customerReference = $"LN-{applicationDate:yyyyMMdd}-{nationalIdLastFour}";
+
+    var ageInYears = applicationDate.Year - dateOfBirth.Year;
+    if (applicationDate.Month < dateOfBirth.Month || (applicationDate.Month == dateOfBirth.Month && applicationDate.Day < dateOfBirth.Day))
+    {
+        ageInYears--;
+    }
+
+    var employmentMonths = (applicationDate.Year - employmentStartDate.Year) * 12 + applicationDate.Month - employmentStartDate.Month;
+    if (applicationDate.Day < employmentStartDate.Day)
+    {
+        employmentMonths--;
+    }
+
+    var doubleLine = new string('=', 94);
+    var singleLine = new string('-', 94);
+
+    Console.WriteLine(doubleLine);
+    Console.WriteLine("SMART LOAN MANAGEMENT SYSTEM - FINANCING REPORT");
+    Console.WriteLine(doubleLine);
+    Console.WriteLine($"Customer Reference: {customerReference}");
+    Console.WriteLine($"Application Date: {applicationDate.ToString(dateFormat)}");
+    Console.WriteLine(singleLine);
+    Console.WriteLine("CUSTOMER PROFILE");
+    Console.WriteLine($"Full Name: {fullName}");
+    Console.WriteLine($"National ID: {maskedNationalId}");
+    Console.WriteLine($"Email: {email}");
+    Console.WriteLine($"Email Provider: {emailProvider}");
+    Console.WriteLine($"Date of Birth: {dateOfBirth.ToString(dateFormat)}");
+    Console.WriteLine($"Age: {ageInYears} years");
+    Console.WriteLine($"Employment Start Date: {employmentStartDate.ToString(dateFormat)}");
+    Console.WriteLine($"Employment Duration: {employmentMonths} months");
+    Console.WriteLine(singleLine);
+    Console.WriteLine("REQUESTED FINANCING");
+    Console.WriteLine($"Financing Amount: {requestedAmount:N2} EGP");
+    Console.WriteLine($"Financing Duration: {durationInMonths} months");
+    Console.WriteLine($"Annual Interest Rate: {annualInterestRate:N2}%");
+}
+else
+{
+    Console.WriteLine(errorMessage);
+}
