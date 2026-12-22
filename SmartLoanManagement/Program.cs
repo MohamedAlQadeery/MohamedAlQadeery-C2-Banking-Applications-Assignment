@@ -147,6 +147,31 @@ if (isValid)
         employmentMonths--;
     }
 
+    var monthlyRate = annualInterestRate / 100 / 12;
+
+    decimal reducingInstallment;
+    if (annualInterestRate == 0)
+    {
+        reducingInstallment = Math.Round(requestedAmount / durationInMonths, 2, MidpointRounding.AwayFromZero);
+    }
+    else
+    {
+        var growthFactor = 1m;
+        for (var month = 1; month <= durationInMonths; month++)
+        {
+            growthFactor *= 1 + monthlyRate;
+        }
+        reducingInstallment = Math.Round(requestedAmount * monthlyRate * growthFactor / (growthFactor - 1), 2, MidpointRounding.AwayFromZero);
+    }
+
+    var disposableIncome = monthlyNetIncome - monthlyLivingExpenses - existingMonthlyDebtPayments;
+    var currentDebtToIncomeRatio = existingMonthlyDebtPayments / monthlyNetIncome * 100;
+    var totalMonthlyDebtAfterFinancing = existingMonthlyDebtPayments + reducingInstallment;
+    var updatedDebtToIncomeRatio = totalMonthlyDebtAfterFinancing / monthlyNetIncome * 100;
+    var remainingMonthlyIncome = monthlyNetIncome - monthlyLivingExpenses - totalMonthlyDebtAfterFinancing;
+
+
+
     var doubleLine = new string('=', 94);
     var singleLine = new string('-', 94);
 
@@ -170,6 +195,16 @@ if (isValid)
     Console.WriteLine($"Financing Amount: {requestedAmount:N2} EGP");
     Console.WriteLine($"Financing Duration: {durationInMonths} months");
     Console.WriteLine($"Annual Interest Rate: {annualInterestRate:N2}%");
+    Console.WriteLine(singleLine);
+    Console.WriteLine("FINANCIAL POSITION");
+    Console.WriteLine($"Monthly Net Income: {monthlyNetIncome:N2} EGP");
+    Console.WriteLine($"Monthly Living Expenses: {monthlyLivingExpenses:N2} EGP");
+    Console.WriteLine($"Existing Monthly Debt Payments: {existingMonthlyDebtPayments:N2} EGP");
+    Console.WriteLine($"Disposable Income Before Financing: {disposableIncome:N2} EGP");
+    Console.WriteLine($"Current Debt-to-Income Ratio: {currentDebtToIncomeRatio:N2}%");
+    Console.WriteLine($"Total Monthly Debt After Financing: {totalMonthlyDebtAfterFinancing:N2} EGP");
+    Console.WriteLine($"Updated Debt-to-Income Ratio: {updatedDebtToIncomeRatio:N2}%");
+    Console.WriteLine($"Remaining Monthly Income: {remainingMonthlyIncome:N2} EGP");
 }
 else
 {
