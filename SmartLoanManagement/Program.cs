@@ -301,6 +301,32 @@ if (isValid)
         Console.WriteLine("Rejection Reasons:");
         Console.Write(rejectionReasons);
     }
+    else
+    {
+        Console.WriteLine($"First Payment Date: {applicationDate.AddMonths(1).ToString(dateFormat)}");
+        Console.WriteLine($"Final Payment Date: {applicationDate.AddMonths(durationInMonths).ToString(dateFormat)}");
+        Console.WriteLine(singleLine);
+        Console.WriteLine("MONTHLY REPAYMENT SCHEDULE (REDUCING BALANCE, EGP)");
+        Console.WriteLine("No. | Due Date | Opening Balance | Payment | Interest | Principal | Closing Balance");
+
+        var openingBalance = requestedAmount;
+        for (var month = 1; month <= durationInMonths; month++)
+        {
+            var dueDate = applicationDate.AddMonths(month);
+            var monthInterest = Math.Round(openingBalance * monthlyRate, 2, MidpointRounding.AwayFromZero);
+            var payment = reducingInstallment;
+            if (month == durationInMonths)
+            {
+                payment = openingBalance + monthInterest;
+            }
+            var monthPrincipal = payment - monthInterest;
+            var closingBalance = openingBalance - monthPrincipal;
+
+            Console.WriteLine($"{month} | {dueDate.ToString(dateFormat)} | {openingBalance:N2} | {payment:N2} | {monthInterest:N2} | {monthPrincipal:N2} | {closingBalance:N2}");
+
+            openingBalance = closingBalance;
+        }
+    }
 }
 else
 {
