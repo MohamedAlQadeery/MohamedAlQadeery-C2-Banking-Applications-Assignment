@@ -203,6 +203,54 @@ if (isValid)
         lowerCostPlan = "Reducing Balance";
     }
 
+    var rejectionReasons = "";
+
+    if (ageInYears < 21 || ageInYears > 60)
+    {
+        rejectionReasons += "- Customer age must be between 21 and 60 years.\n";
+    }
+    if (monthlyNetIncome < 5000)
+    {
+        rejectionReasons += "- Monthly net income must be at least 5,000.00 EGP.\n";
+    }
+    if (employmentMonths < 6)
+    {
+        rejectionReasons += "- Employment duration must be at least 6 completed months.\n";
+    }
+    if (durationInMonths < 6 || durationInMonths > 60)
+    {
+        rejectionReasons += "- Financing duration must be between 6 and 60 months.\n";
+    }
+    if (requestedAmount > 500000)
+    {
+        rejectionReasons += "- Requested financing amount must not exceed 500,000.00 EGP.\n";
+    }
+    if (updatedDebtToIncomeRatio > 40)
+    {
+        rejectionReasons += "- Updated debt-to-income ratio must not exceed 40.00%.\n";
+    }
+    if (remainingMonthlyIncome < 2000)
+    {
+        rejectionReasons += "- Remaining monthly income must be at least 2,000.00 EGP.\n";
+    }
+
+    var isApproved = rejectionReasons == "";
+    var applicationDecision = isApproved ? "APPROVED" : "REJECTED";
+
+    var riskLevel = "Unacceptable Risk";
+    if (updatedDebtToIncomeRatio <= 20)
+    {
+        riskLevel = "Low Risk";
+    }
+    else if (updatedDebtToIncomeRatio <= 30)
+    {
+        riskLevel = "Medium Risk";
+    }
+    else if (updatedDebtToIncomeRatio <= 40)
+    {
+        riskLevel = "High Risk";
+    }
+
 
 
     var doubleLine = new string('=', 94);
@@ -244,6 +292,15 @@ if (isValid)
     Console.WriteLine($"Total Interest: Flat {flatTotalInterest:N2} EGP, Reducing {reducingTotalInterest:N2} EGP, Difference {interestDifference:N2} EGP");
     Console.WriteLine($"Total Repayment: Flat {flatTotalRepayment:N2} EGP, Reducing {reducingTotalRepayment:N2} EGP, Difference {repaymentDifference:N2} EGP");
     Console.WriteLine($"Lower Total Cost: {lowerCostPlan}");
+    Console.WriteLine(singleLine);
+    Console.WriteLine("RISK AND ELIGIBILITY");
+    Console.WriteLine($"Risk Classification: {riskLevel}");
+    Console.WriteLine($"Application Decision: {applicationDecision}");
+    if (!isApproved)
+    {
+        Console.WriteLine("Rejection Reasons:");
+        Console.Write(rejectionReasons);
+    }
 }
 else
 {
