@@ -327,6 +327,7 @@ if (isValid)
             openingBalance = closingBalance;
         }
     }
+    Console.WriteLine(doubleLine);
 }
 else
 {
